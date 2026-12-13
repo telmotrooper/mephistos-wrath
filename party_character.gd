@@ -118,7 +118,7 @@ func lowlight() -> void:
 	for mesh_instance in mesh_instances:
 		mesh_instance.get_active_material(0).next_pass = null
 
-func _on_camera_pivot_move_requested(target: Vector3) -> void:
+func move_to(target: Vector3) -> void:
 	navigation_agent.set_target_position(target)
 	if not navigation_indicator:
 		navigation_indicator = NAVIGATION_INDICATOR.instantiate()
@@ -131,7 +131,7 @@ func _clear_navigation_indicator() -> void:
 		navigation_indicator.queue_free()
 		navigation_indicator = null
 
-func _on_camera_pivot_enemy_targeted(enemy: Node3D) -> void:
+func attack(enemy: Node3D) -> void:
 	_clear_navigation_indicator()
 	model.look_at(enemy.global_transform.origin, Vector3.UP, true)
 	attacking = true

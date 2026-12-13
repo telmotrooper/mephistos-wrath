@@ -32,7 +32,7 @@ func _run() -> void:
 	_test_drop_edits_displayed_character(bar, george.character, marty.character)
 	hud.get_node("%SelectAllButton").pressed.emit()
 	_check(map.get_node("PartyCharacter3/Decal").visible, "The Select All button selects the rest of the party")
-	await _test_move_request(george)
+	await _test_move_request(hud, george)
 	await _test_cooldown_and_lock(hud, bar, george, marty)
 	await _test_catalogue(hud, bar, george.character)
 	await _test_world_click_with_pointer_motion(george, marty)
@@ -54,18 +54,69 @@ func _test_drop_edits_displayed_character(bar: Control, displayed: Character, se
 	_check(displayed.ability_bar.size() > 6 and displayed.ability_bar[6] == ability, "Dropping an ability edits the displayed character")
 	_check(selected.ability_bar == selected_abilities, "Dropping an ability leaves other selected characters unchanged")
 
-func _test_move_request(member: Node3D) -> void:
+func _test_move_request(hud: Control, member: Node3D) -> void:
 	for frame in 3:
 		await physics_frame
 	var camera := root.get_camera_3d()
 	var target := Vector3(4, 0.5, -5)
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_RIGHT
-	click.position = camera.unproject_position(target)
-	member.get_node("CameraPivot")._input(click)
+	var at := camera.unproject_position(target)
+	_push_right_click(at)
 	var agent := member.get_node("NavigationAgent3D") as NavigationAgent3D
 	_check(agent.target_position.distance_to(target) < 0.01 and member.navigating, "A right click on the floor sets the active character's navigation target")
 	_check(is_instance_valid(member.navigation_indicator), "The character shows its navigation target")
+	var other_target := Vector3(5, 0.5, -5)
+	var other_at := camera.unproject_position(other_target)
+	var overlay := Button.new()
+	hud.add_child(overlay)
+	overlay.position = other_at - Vector2(12, 12)
+	overlay.size = Vector2(24, 24)
+	_push_right_click(other_at)
+	_check(agent.target_position.distance_to(target) < 0.01, "A mouse-blocking control prevents a world movement order")
+	_push_right_button(other_at, true)
+	overlay.free()
+	_push_right_button(other_at, false)
+	_check(agent.target_position.distance_to(target) < 0.01, "A GUI press cannot become a movement order when the control is removed")
+	_push_right_click(at)
+	hud.pause()
+	_push_right_click(other_at)
+	_check(agent.target_position.distance_to(target) < 0.01, "A right click while paused does not change the movement order")
+	_push_right_button(other_at, true)
+	hud.pause()
+	_push_right_button(other_at, false)
+	_check(agent.target_position.distance_to(target) < 0.01, "A press while paused cannot become a movement order after unpausing")
+	_push_right_button(other_at, true)
+	hud.pause()
+	hud.pause()
+	_push_right_button(other_at, false)
+	_check(agent.target_position.distance_to(target) < 0.01, "Pausing cancels an in-progress movement click")
+	_push_right_click(at)
+	_push_right_button(other_at, true)
+	_push_right_button(other_at, false, true)
+	_check(agent.target_position.distance_to(target) < 0.01, "A canceled right click does not issue a movement order")
+	_push_right_click(at)
+	_push_right_click(other_at + Vector2(45, 0), other_at)
+	_check(agent.target_position.distance_to(target) < 0.01, "Releasing a camera drag does not issue a movement order")
+
+func _push_right_click(at: Vector2, drag_to := Vector2.INF) -> void:
+	_push_right_button(at, true)
+	var end := at
+	if drag_to != Vector2.INF:
+		end = drag_to
+		var motion := InputEventMouseMotion.new()
+		motion.position = end
+		motion.relative = end - at
+		motion.button_mask = MOUSE_BUTTON_MASK_RIGHT
+		root.push_input(motion, true)
+	_push_right_button(end, false)
+
+func _push_right_button(at: Vector2, pressed: bool, canceled := false) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_RIGHT
+	event.button_mask = MOUSE_BUTTON_MASK_RIGHT if pressed else 0
+	event.pressed = pressed
+	event.canceled = canceled
+	event.position = at
+	root.push_input(event, true)
 
 func _test_cooldown_and_lock(hud: Control, bar: Control, george: Node3D, marty: Node3D) -> void:
 	var source = bar.get_child(1)

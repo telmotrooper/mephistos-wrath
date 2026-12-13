@@ -24,6 +24,7 @@ var action_to_node = {
 var stop := false
 var last_mouse_position: Vector2
 var able_to_grab_mouse := false
+var rotating_camera := false
 
 func _ready() -> void:
 	%AbilitiesWindow.activation_requested.connect(%Abilities.activate)
@@ -68,20 +69,24 @@ func _physics_process(_delta: float) -> void:
 		pause()
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and able_to_grab_mouse and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-		var mouse_distance = last_mouse_position.distance_squared_to(get_viewport().get_mouse_position())
+	if event is InputEventMouseMotion and able_to_grab_mouse and not rotating_camera:
+		var mouse_position: Vector2 = get_global_transform_with_canvas() * event.position
+		var mouse_distance := last_mouse_position.distance_squared_to(mouse_position)
 		if mouse_distance > 1500:
+			rotating_camera = true
 			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed:
 			able_to_grab_mouse = true
-			last_mouse_position = get_viewport().get_mouse_position()
+			last_mouse_position = get_global_transform_with_canvas() * event.position
 		else:
 			able_to_grab_mouse = false
-			if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+			if rotating_camera:
+				rotating_camera = false
 				Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 				get_viewport().warp_mouse(last_mouse_position)
 				Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+				accept_event()
 	
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:

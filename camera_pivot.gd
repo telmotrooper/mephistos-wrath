@@ -1,8 +1,5 @@
 extends Node3D
 
-signal enemy_targeted(enemy: Node3D)
-signal move_requested(position: Vector3)
-
 var mouse_sensitivity := 0.5
 var horizontal := 0.0
 var vertical := 0.0
@@ -30,11 +27,8 @@ func _input(event: InputEvent) -> void:
 		if current_camera.name == "CharacterCamera":
 			vertical += event.relative.y * mouse_sensitivity
 	
-	if active:
-		if current_camera == %TacticalCamera and event.is_action_pressed("zoom_in"):
-			grab_camera(%CharacterCamera)
-		elif event is InputEventMouseButton and event.is_action_released("right_mouse_button") and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-			_request_target(event.position)
+	if active and current_camera == %TacticalCamera and event.is_action_pressed("zoom_in"):
+		grab_camera(%CharacterCamera)
 	
 	if current_camera.name == "CharacterCamera":
 		if event.is_action_pressed("zoom_in") and zoom > min_zoom:
@@ -90,23 +84,3 @@ func grab_camera(target_camera: Camera3D = null, skip_animation = false) -> void
 				target_camera.make_current()
 		transition = create_tween()
 		transition.tween_method(update_blend, 0.0, 1.0, 0.25)
-
-func _request_target(mouse_position: Vector2) -> void:
-	var target_camera := get_viewport().get_camera_3d()
-	if not target_camera:
-		return
-	var ray_length = 100
-	var from = target_camera.project_ray_origin(mouse_position)
-	var to = from + target_camera.project_ray_normal(mouse_position) * ray_length
-	var space = get_world_3d().direct_space_state
-	var ray_query = PhysicsRayQueryParameters3D.new()
-	ray_query.set_collision_mask(0b011) # Only collide with layers 1 (character) and 2 (floor).
-	ray_query.from = from
-	ray_query.to = to
-	var result = space.intersect_ray(ray_query)
-	if result.is_empty():
-		return
-	if result.collider.is_in_group("enemies"):
-		enemy_targeted.emit(result.collider)
-	else:
-		move_requested.emit(result.position)
