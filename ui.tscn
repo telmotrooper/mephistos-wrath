@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://yeo8vpsrumoe" path="res://ui.gd" id="1_35h45"]
 [ext_resource type="PackedScene" uid="uid://dhundnaj0qca3" path="res://ability_button.tscn" id="1_keu18"]
+[ext_resource type="Script" uid="uid://c7trn1ptuqgk0" path="res://ability_bar.gd" id="2_ability_bar"]
 [ext_resource type="Texture2D" uid="uid://dosni1lecymy3" path="res://icons/font_awesome/lock.svg" id="4_gl0di"]
 [ext_resource type="Script" uid="uid://cg2yenqkn1ur8" path="res://lock_button.gd" id="4_jpk3e"]
 [ext_resource type="PackedScene" uid="uid://bai5fwngw35v5" path="res://character_portrait.tscn" id="6_quqll"]
@@ -61,6 +62,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
+script = ExtResource("2_ability_bar")
 
 [node name="AbilityButton" parent="MarginContainer/Abilities" unique_id=122950597 instance=ExtResource("1_keu18")]
 layout_mode = 2
@@ -110,6 +112,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 tooltip_text = "Lock/unlock abilities in place."
 focus_mode = 0
+toggle_mode = true
 icon = ExtResource("4_gl0di")
 script = ExtResource("4_jpk3e")
 
@@ -225,11 +228,6 @@ tooltip_text = "Settings (Esc)"
 focus_mode = 0
 texture_normal = ExtResource("8_m55xj")
 
-[node name="HiddenAbilities" type="Control" parent="." unique_id=2090524057]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 0
-
 [node name="Windows" type="Node" parent="." unique_id=655146472]
 
 [node name="CharacterWindow" type="Window" parent="Windows" unique_id=869076792]
@@ -342,7 +340,6 @@ fit_content = true
 scroll_active = false
 autowrap_mode = 0
 
-[connection signal="pressed" from="MarginContainer/Abilities/LockButton" to="MarginContainer/Abilities/LockButton" method="_on_pressed"]
 [connection signal="pressed" from="MarginContainer/Portraits/Control/HBoxContainer/SelectAllButton" to="." method="_on_select_all_button_pressed"]
 [connection signal="pressed" from="MarginContainer/Portraits/Control/HBoxContainer/StopButton" to="." method="_on_stop_button_pressed"]
 [connection signal="pressed" from="MarginContainer/TopMenu/CharacterButton" to="." method="_on_top_menu_button_pressed" binds= ["%CharacterWindow"]]

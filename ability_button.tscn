@@ -16,7 +16,7 @@ offset_bottom = 40.0
 script = ExtResource("2_f5roc")
 ability = ExtResource("3_eobk6")
 
-[node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=203639971 groups=["ability_buttons"]]
+[node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=203639971]
 layout_mode = 0
 value = 100.0
 fill_mode = 4

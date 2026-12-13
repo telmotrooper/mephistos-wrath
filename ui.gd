@@ -18,6 +18,15 @@ var stop := false
 var last_mouse_position: Vector2
 var able_to_grab_mouse := false
 
+func _ready() -> void:
+	%AbilitiesWindow.activation_requested.connect(%Abilities.activate)
+	%Abilities.cooldowns_changed.connect(%AbilitiesWindow.show_cooldowns)
+	GameState.selection_changed.connect(_update_ability_bar)
+	_update_ability_bar()
+
+func _update_ability_bar() -> void:
+	%Abilities.set_character(GameState.active_character)
+
 func _on_top_menu_button_pressed(unique_node_name: String) -> void:
 	var node = get_node(unique_node_name)
 	if node.visible:
