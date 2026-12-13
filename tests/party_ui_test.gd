@@ -36,6 +36,7 @@ func _run() -> void:
 	await _test_cooldown_and_lock(hud, bar, george, marty)
 	await _test_catalogue(hud, bar, george.character)
 	await _test_world_click_with_pointer_motion(george, marty)
+	_test_camera_handoff_while_moving(marty)
 	map.queue_free()
 	await process_frame
 	if failures == 0:
@@ -120,6 +121,25 @@ func _test_world_click_with_pointer_motion(george: Node3D, marty: Node3D) -> voi
 	for frame in 3:
 		await physics_frame
 	_check(marty.active and marty.get_node("Decal").visible and not george.get_node("Decal").visible, "A world click with a little pointer motion still selects the character")
+
+func _test_camera_handoff_while_moving(member: PartyCharacter) -> void:
+	var tactical := member.get_node("%TacticalCamera") as Camera3D
+	var character_camera := member.get_node("%CharacterCamera") as Camera3D
+	var pivot := member.get_node("CameraPivot")
+	tactical.make_current()
+	var zoom_in := InputEventAction.new()
+	zoom_in.action = &"zoom_in"
+	zoom_in.pressed = true
+	pivot._input(zoom_in)
+	var tween: Tween = pivot.transition
+	var blending_camera := root.get_camera_3d()
+	if not _check(tween and blending_camera != tactical and blending_camera != character_camera, "Switching from tactical to character view starts a camera blend"):
+		return
+	tween.custom_step(0.125)
+	member.global_position += Vector3(2, 0, 0)
+	tween.custom_step(0.125)
+	_check(root.get_camera_3d() == character_camera, "The blend hands off on the same tick as its final update")
+	_check(blending_camera.global_transform.is_equal_approx(character_camera.global_transform), "The camera blend ends at the moving camera's live transform")
 
 func _push_click(viewport: Viewport, start: Vector2, end: Vector2) -> void:
 	var press := _left_mouse_event(true)

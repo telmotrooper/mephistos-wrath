@@ -78,13 +78,18 @@ func grab_camera(target_camera: Camera3D = null, skip_animation = false) -> void
 	if skip_animation or not existing_camera:
 		target_camera.make_current()
 	else:
-		GameState.transition_camera.global_transform.origin = existing_camera.global_transform.origin
-		GameState.transition_camera.global_rotation_degrees = existing_camera.global_rotation_degrees
-		GameState.transition_camera.make_current()
-		
+		var transition_camera: Camera3D = GameState.transition_camera
+		var start_transform := existing_camera.global_transform
+		transition_camera.global_transform = start_transform
+		transition_camera.make_current()
+
+		var update_blend := func(weight: float) -> void:
+			var target_transform := target_camera.global_transform
+			transition_camera.global_transform = start_transform.interpolate_with(target_transform, weight)
+			if weight >= 1.0:
+				target_camera.make_current()
 		transition = create_tween()
-		transition.tween_property(GameState.transition_camera, "global_transform", target_camera.global_transform, 0.25)
-		transition.tween_callback(target_camera.make_current)
+		transition.tween_method(update_blend, 0.0, 1.0, 0.25)
 
 func _request_target(mouse_position: Vector2) -> void:
 	var target_camera := get_viewport().get_camera_3d()
