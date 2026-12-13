@@ -5,6 +5,7 @@ signal selection_requested(character: Character)
 signal ability_cooldowns_changed
 
 const NAVIGATION_INDICATOR = preload("res://navigation_indicator.tscn")
+const HIGHLIGHT_MATERIAL: ShaderMaterial = preload("res://shaders/highlight.material")
 
 @export var character: Character
 
@@ -21,6 +22,8 @@ var model: Node3D
 var skeleton_3d: Skeleton3D
 var attacking := false
 var _ability_cooldowns: Dictionary[Ability, float] = {}
+var _highlight_material: ShaderMaterial
+var _highlight_strength: float
 
 @onready var animation_tree := $AnimationTree
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
@@ -40,9 +43,16 @@ func _ready() -> void:
 	skeleton_3d = model.find_child("Skeleton3D")
 	var mesh_instances = skeleton_3d.get_children() as Array[MeshInstance3D]
 	
+	# One overlay per character, attached for good: toggling next_pass on hover
+	# rebuilds the shader pipeline and stalls the frame.
+	_highlight_material = HIGHLIGHT_MATERIAL.duplicate()
+	_highlight_strength = float(_highlight_material.get_shader_parameter("strength"))
+	_highlight_material.set_shader_parameter("strength", 0.0)
+	
 	# Copy materials to make them unique between instances.
 	for mesh_instance in mesh_instances:
 		var material = mesh_instance.get_active_material(0).duplicate()
+		material.next_pass = _highlight_material
 		mesh_instance.set_surface_override_material(0, material)
 
 func _physics_process(_delta: float) -> void:
@@ -129,15 +139,11 @@ func _on_input_event(_camera: Node, event: InputEvent, _position: Vector3, _norm
 
 func highlight() -> void:
 	$Label3D.show()
-	var mesh_instances = skeleton_3d.get_children() as Array[MeshInstance3D]
-	for mesh_instance in mesh_instances:
-		mesh_instance.get_active_material(0).next_pass = load("res://shaders/highlight.material")
+	_highlight_material.set_shader_parameter("strength", _highlight_strength)
 
 func lowlight() -> void:
 	$Label3D.hide()
-	var mesh_instances = skeleton_3d.get_children() as Array[MeshInstance3D]
-	for mesh_instance in mesh_instances:
-		mesh_instance.get_active_material(0).next_pass = null
+	_highlight_material.set_shader_parameter("strength", 0.0)
 
 func move_to(target: Vector3) -> void:
 	navigation_agent.set_target_position(target)
