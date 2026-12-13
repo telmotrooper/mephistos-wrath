@@ -12,6 +12,8 @@ func _ready() -> void:
 	load_scene(initial_scene.get_path())
 
 func load_scene(scene_to_load: String) -> void:
+	if loading_scene != null:
+		return
 	loading_scene = scene_to_load
 	ResourceLoader.load_threaded_request(loading_scene, "", true)
 	$FadeTransition.fade_out()

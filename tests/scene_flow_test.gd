@@ -15,10 +15,17 @@ func _run() -> void:
 		_fail("The title screen did not load")
 		return
 	var new_game := title.get_node("Control/MarginContainer/VBoxContainer/NewGameButton") as Button
+	var fade_outs: Array[bool] = []
+	main.get_node("FadeTransition").faded_out.connect(func(): fade_outs.append(true))
+	new_game.pressed.emit()
 	new_game.pressed.emit()
 	var map := await _wait_for_scene(world, "InitialMap")
 	if not map:
 		_fail("New Game did not load the map under a renamed Main")
+		return
+	await process_frame
+	if fade_outs.size() != 1 or world.get_child_count() != 1:
+		_fail("Duplicate New Game requests must run a single transition")
 		return
 	main.queue_free()
 	await process_frame
