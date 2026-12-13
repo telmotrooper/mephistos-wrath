@@ -1,4 +1,4 @@
 extends Window
 
-func _physics_process(_delta: float) -> void:
-	title = "Character (" + GameState.active_character.name + ")"
+func set_character(character: Character) -> void:
+	title = "Character (%s)" % character.name if character else "Character"

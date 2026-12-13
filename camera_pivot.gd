@@ -13,6 +13,7 @@ var max_zoom := 5
 var zoom: float
 
 var nav_indicator: Node3D
+var active := false
 
 signal enemy_targeted
 
@@ -25,7 +26,7 @@ func _input(event: InputEvent) -> void:
 		if get_viewport().get_camera_3d().name == "CharacterCamera":
 			vertical += event.relative.y * mouse_sensitivity
 	
-	if GameState.active_character == $"..".character:
+	if active:
 		if get_viewport().get_camera_3d() == %TacticalCamera and event.is_action_pressed("zoom_in"):
 			grab_camera(%CharacterCamera)
 		elif Input.is_action_just_released("right_mouse_button") and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
@@ -38,7 +39,7 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("zoom_out"):
 			if zoom < max_zoom:
 				zoom += ZOOM_STEP
-			elif GameState.active_character == $"..".character:
+			elif active:
 				grab_camera(%TacticalCamera)
 
 func _physics_process(delta: float) -> void:
@@ -47,6 +48,11 @@ func _physics_process(delta: float) -> void:
 	%VerticalPivot.rotation_degrees.x = lerp(%VerticalPivot.rotation_degrees.x, vertical, delta * v_acceleration)
 	%TacticalCameraPivot.rotation_degrees.y = lerp(%TacticalCameraPivot.rotation_degrees.y, horizontal, delta * h_acceleration)
 	%SpringArm3D.spring_length = lerp(%SpringArm3D.spring_length, zoom, delta * cam_acceleration)
+
+func set_active(value: bool, skip_animation: bool) -> void:
+	active = value
+	if active:
+		grab_camera(null, skip_animation)
 
 func grab_camera(target_camera: Camera3D = null, skip_animation = false) -> void:
 	if target_camera:

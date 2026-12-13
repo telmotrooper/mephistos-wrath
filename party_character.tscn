@@ -51,7 +51,7 @@ states/Start/position = Vector2(241, 97)
 transitions = ["Start", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_7oino"), "Combat Idle", "Combat Running", SubResource("AnimationNodeStateMachineTransition_mafsw"), "Combat Running", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_fyejd"), "Combat Idle", "Basic Attack", SubResource("AnimationNodeStateMachineTransition_nbd13"), "Basic Attack", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_4sgjt")]
 graph_offset = Vector2(52, -32)
 
-[node name="PartyCharacter" type="CharacterBody3D" unique_id=1488477753 groups=["highlightable", "party_characters"]]
+[node name="PartyCharacter" type="CharacterBody3D" unique_id=1488477753 groups=["highlightable"]]
 collision_mask = 7
 script = ExtResource("1_adfag")
 

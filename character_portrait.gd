@@ -1,19 +1,20 @@
 extends Control
 class_name CharacterPortrait
 
+signal selection_requested(character: Character)
+
 var border : CompressedTexture2D = load("res://icons/player-circle-border.svg")
 var border_selected : CompressedTexture2D = load("res://icons/player-circle-border-selected.svg")
 
-@export var character: Character
 @export var hotkey: StringName
 
-func _ready() -> void:
-	if len(GameState.selected_characters) == 0:
-		GameState.active_character = character
-		GameState.selected_characters = [character]
-		_on_portrait_selected()
-		get_tree().call_group("party_characters", "_on_character_selected", [null, true])
-	
+var character: Character
+
+func set_character(value: Character) -> void:
+	character = value
+	visible = character != null
+	if not character:
+		return
 	tooltip_text = "%s (%s)\nHP: %d/%d\nMP: %d/%d" % [
 		character.name, character.character_class.name, character.hp, character.max_hp, character.mp, character.max_mp
 	]
@@ -27,14 +28,12 @@ func _physics_process(_delta: float) -> void:
 		select_portrait()
 
 func select_portrait() -> void:
-	GameState.select_characters(character, [character])
+	if character:
+		selection_requested.emit(character)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		select_portrait()
 
-func _on_portrait_selected() -> void:
-	if not GameState.selected_characters.has(character):
-		$Border.texture = border
-	else:
-		$Border.texture = border_selected
+func set_selected(value: bool) -> void:
+	$Border.texture = border_selected if value else border

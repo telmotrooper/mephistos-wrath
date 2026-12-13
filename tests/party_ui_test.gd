@@ -11,14 +11,30 @@ func _run() -> void:
 	var map = load("res://maps/initial_map.tscn").instantiate()
 	root.add_child(map)
 	await process_frame
-	var hud := map.get_node("UI") as Control
-	var george: Character = map.get_node("PartyCharacter").character
-	var marty: Character = map.get_node("PartyCharacter2").character
+	var hud = map.get_node("UI")
+	var george = map.get_node("PartyCharacter")
+	var marty = map.get_node("PartyCharacter2")
 	var bar := hud.get_node("%Abilities") as Control
-	var game_state := root.get_node("GameState")
-	game_state.select_characters(null, [marty])
-	_test_drop_edits_displayed_character(bar, george, marty)
-	await _test_catalogue(hud, bar, george)
+	var camera := root.get_camera_3d()
+	_check(camera == george.get_node("%CharacterCamera"), "The map can initialize its active camera directly")
+	camera = george.get_node("%TacticalCamera")
+	camera.make_current()
+	var point := camera.unproject_position(marty.global_position)
+	var canvas_to_hud: Transform2D = hud.get_global_transform_with_canvas().affine_inverse()
+	var box_corner := Vector2(8, 8)
+	var press := _left_mouse_event(true)
+	press.position = canvas_to_hud * (point + box_corner)
+	var release := _left_mouse_event(false)
+	release.position = canvas_to_hud * (point - box_corner)
+	hud._gui_input(press)
+	hud._gui_input(release)
+	_check(marty.get_node("Decal").visible and not george.get_node("Decal").visible, "Box selection selects the character inside the box")
+	_test_drop_edits_displayed_character(bar, george.character, marty.character)
+	hud.get_node("%SelectAllButton").pressed.emit()
+	_check(map.get_node("PartyCharacter3/Decal").visible, "The Select All button selects the rest of the party")
+	await _test_cooldown_and_lock(hud, bar, george, marty)
+	await _test_catalogue(hud, bar, george.character)
+	await _test_world_click_with_pointer_motion(george, marty)
 	map.queue_free()
 	await process_frame
 	if failures == 0:
@@ -36,6 +52,32 @@ func _test_drop_edits_displayed_character(bar: Control, displayed: Character, se
 	_check(displayed.ability_bar.size() > 6 and displayed.ability_bar[6] == ability, "Dropping an ability edits the displayed character")
 	_check(selected.ability_bar == selected_abilities, "Dropping an ability leaves other selected characters unchanged")
 
+func _test_cooldown_and_lock(hud: Control, bar: Control, george: Node3D, marty: Node3D) -> void:
+	var source = bar.get_child(1)
+	var target = bar.get_child(7)
+	var ability: Ability = source.ability
+	var lock_button := bar.get_node("LockButton") as Button
+	lock_button.button_pressed = true
+	_check(not target._can_drop_data(Vector2.ZERO, source), "The lock blocks drops")
+	lock_button.button_pressed = false
+	_check(not target._can_drop_data(Vector2.ZERO, 1), "An unrelated drag payload is rejected")
+	var click := _left_mouse_event(false)
+	source._gui_input(click)
+	_check(source.progress_bar.value < 100.0, "Clicking a slot starts cooldown")
+	target._drop_data(Vector2.ZERO, source)
+	_check(target.ability == ability and target.progress_bar.value < 100.0, "Cooldown follows an ability moved to another slot")
+	hud.get_node("%Portraits/CharacterPortrait2")._gui_input(click)
+	var marty_slot = bar.get_child(0)
+	_check(marty_slot.ability == ability and marty_slot.progress_bar.value == 100.0, "A portrait switches characters without sharing their cooldowns")
+	_check(marty.get_node("Decal").visible and not george.get_node("Decal").visible, "Portrait selection updates world selection")
+	george.input_event.emit(root.get_camera_3d(), click, Vector3.ZERO, Vector3.UP, 0)
+	_check(target.ability == ability and target.progress_bar.value < 100.0, "Returning via a world click restores the character's cooldown")
+	Input.action_press("select_all")
+	await physics_frame
+	await process_frame
+	Input.action_release("select_all")
+	_check(marty.get_node("Decal").visible, "The Select All hotkey selects other party members")
+
 func _test_catalogue(hud: Control, bar: Control, character: Character) -> void:
 	var window := hud.get_node("%AbilitiesWindow") as Window
 	window.show()
@@ -52,6 +94,18 @@ func _test_catalogue(hud: Control, bar: Control, character: Character) -> void:
 		_check(source.ability == ability, "Equipping an ability leaves the catalogue entry in place")
 		_check(target.progress_bar.value < 100.0, "The equipped ability shares the catalogue cooldown")
 	window.hide()
+
+func _test_world_click_with_pointer_motion(george: Node3D, marty: Node3D) -> void:
+	root.physics_object_picking = true
+	var camera := george.get_node("%TacticalCamera") as Camera3D
+	camera.make_current()
+	var collider := marty.get_node("CollisionShape3D") as CollisionShape3D
+	var at := camera.unproject_position(collider.global_position)
+	var end := at + Vector2.ONE * 2.0
+	_push_click(root, at, end)
+	for frame in 3:
+		await physics_frame
+	_check(marty.active and marty.get_node("Decal").visible and not george.get_node("Decal").visible, "A world click with a little pointer motion still selects the character")
 
 func _push_click(viewport: Viewport, start: Vector2, end: Vector2) -> void:
 	var press := _left_mouse_event(true)

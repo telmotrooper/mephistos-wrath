@@ -11,8 +11,8 @@ func _ready() -> void:
 			child.catalogue_entry = true
 			child.activation_requested.connect(activation_requested.emit)
 
-func _physics_process(_delta: float) -> void:
-	title = "Abilities (" + GameState.active_character.name + ")"
+func set_character(character: Character) -> void:
+	title = "Abilities (%s)" % character.name if character else "Abilities"
 
 func show_cooldowns(remaining_by_ability: Dictionary) -> void:
 	for entry in entries:

@@ -1,4 +1,7 @@
 extends CharacterBody3D
+class_name PartyCharacter
+
+signal selection_requested(character: Character)
 
 @export var character: Character
 
@@ -8,6 +11,7 @@ var fall_acceleration := 75.0
 
 # State
 var navigating := false
+var active := false
 
 var model: Node3D
 var skeleton_3d: Skeleton3D
@@ -37,7 +41,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var direction_from_wasd = Vector3.ZERO
-	if GameState.active_character == character:
+	if active:
 		if not Input.is_action_pressed("ctrl"): # Ctrl is used for hotkeys, ignore WASD when it's pressed.
 			direction_from_wasd = Vector3(
 				Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
@@ -60,7 +64,7 @@ func _physics_process(_delta: float) -> void:
 		var horizontal_rotation = %HorizontalPivot.global_transform.basis.get_euler().y
 		direction = direction.rotated(Vector3.UP, horizontal_rotation).normalized()
 
-		if GameState.active_character == character and direction != Vector3.ZERO:
+		if direction != Vector3.ZERO:
 			model.look_at(position + direction, Vector3.UP)
 			velocity.x = -direction.x * character_speed
 			velocity.z = -direction.z * character_speed
@@ -85,17 +89,18 @@ func update_animation_parameters() -> void:
 		animation_tree["parameters/conditions/run"] = true
 		attacking = false
 
-func set_selected(value) -> void:
+func set_selected(value: bool) -> void:
 	$Decal.visible = value
 
-func _on_character_selected(skip_camera_animation = false) -> void:
-	set_selected(GameState.selected_characters.has(character))
-	if GameState.active_character == character:
-		$CameraPivot.grab_camera(null, skip_camera_animation)
+func set_active(value: bool, skip_camera_animation: bool) -> void:
+	if active == value:
+		return
+	active = value
+	$CameraPivot.set_active(active, skip_camera_animation)
 
 func _on_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		GameState.select_characters(character, [character])
+		selection_requested.emit(character)
 
 func highlight() -> void:
 	$Label3D.show()

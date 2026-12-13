@@ -7,12 +7,9 @@
 [ext_resource type="Script" uid="uid://cg2yenqkn1ur8" path="res://lock_button.gd" id="4_jpk3e"]
 [ext_resource type="PackedScene" uid="uid://bai5fwngw35v5" path="res://character_portrait.tscn" id="6_quqll"]
 [ext_resource type="Texture2D" uid="uid://br30bl3lh4f8g" path="res://icons/font_awesome/earth-americas.svg" id="8_erx31"]
-[ext_resource type="Resource" uid="uid://dh0h86uwqa4d8" path="res://characters/marty_badger.tres" id="8_g7gv6"]
 [ext_resource type="Texture2D" uid="uid://bhuikkrjbttnf" path="res://icons/font_awesome/gears.svg" id="8_m55xj"]
-[ext_resource type="Resource" uid="uid://b7j3g28hhgggb" path="res://characters/michael_tenorio.tres" id="9_ggjba"]
 [ext_resource type="Texture2D" uid="uid://cv47uvuaynhu1" path="res://icons/font_awesome/user-large-resized.svg" id="9_xfqkb"]
 [ext_resource type="Texture2D" uid="uid://db225k8kb6q8x" path="res://icons/font_awesome/person-walking.svg" id="10_dn88d"]
-[ext_resource type="Resource" uid="uid://fjov23yxdht3" path="res://characters/timothy_curry.tres" id="10_hb6mf"]
 [ext_resource type="Texture2D" uid="uid://1u66aapdt1l7" path="res://icons/font_awesome/graduation-cap.svg" id="10_oefr8"]
 [ext_resource type="Texture2D" uid="uid://cph106f74tf5t" path="res://icons/font_awesome/briefcase.svg" id="10_sw3dl"]
 [ext_resource type="Texture2D" uid="uid://b0w2gqiom18bs" path="res://icons/font_awesome/scroll.svg" id="11_ptj3u"]
@@ -117,39 +114,25 @@ icon = ExtResource("4_gl0di")
 script = ExtResource("4_jpk3e")
 
 [node name="Portraits" type="VBoxContainer" parent="MarginContainer" unique_id=858113403]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 
 [node name="CharacterPortrait" parent="MarginContainer/Portraits" unique_id=117543460 instance=ExtResource("6_quqll")]
 layout_mode = 2
-tooltip_text = "George Erickson
-HP: 100/120
-MP: 100/100"
 hotkey = &"f1"
 
 [node name="CharacterPortrait2" parent="MarginContainer/Portraits" unique_id=466206564 instance=ExtResource("6_quqll")]
 layout_mode = 2
-tooltip_text = "Marty Badger
-HP: 100/100
-MP: 100/100"
-character = ExtResource("8_g7gv6")
 hotkey = &"f2"
 
 [node name="CharacterPortrait3" parent="MarginContainer/Portraits" unique_id=1164566127 instance=ExtResource("6_quqll")]
 layout_mode = 2
-tooltip_text = "Michael Tenorio
-HP: 100/100
-MP: 100/100"
-character = ExtResource("9_ggjba")
 hotkey = &"f3"
 
 [node name="CharacterPortrait4" parent="MarginContainer/Portraits" unique_id=1635683457 instance=ExtResource("6_quqll")]
 layout_mode = 2
-tooltip_text = "Timothy Curry
-HP: 100/100
-MP: 100/100"
-character = ExtResource("10_hb6mf")
 hotkey = &"f4"
 
 [node name="Control" type="Control" parent="MarginContainer/Portraits" unique_id=1980967407]
