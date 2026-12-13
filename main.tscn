@@ -13,14 +13,17 @@ new_game_scene = ExtResource("3_new_game")
 
 [node name="World" type="Node3D" parent="." unique_id=1321075875]
 
-[node name="FadeTransition" type="ColorRect" parent="." unique_id=1496843567]
+[node name="FadeTransition" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("1_dwo0s")
+
+[node name="Cover" type="ColorRect" parent="FadeTransition" unique_id=1496843567]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
-script = ExtResource("1_dwo0s")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1789137523]
 stream = ExtResource("4_o36ls")
