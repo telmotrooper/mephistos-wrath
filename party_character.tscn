@@ -20,25 +20,46 @@ animation = &"Combat Idle"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_elu3b"]
 animation = &"Combat Running"
 
+[sub_resource type="Curve" id="Curve_crossfade"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7oino"]
+xfade_time = 0.25
+xfade_curve = SubResource("Curve_crossfade")
 advance_mode = 2
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_mafsw"]
+xfade_time = 0.2
+xfade_curve = SubResource("Curve_crossfade")
 advance_mode = 2
 advance_condition = &"run"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_fyejd"]
+xfade_time = 0.2
+xfade_curve = SubResource("Curve_crossfade")
 advance_mode = 2
 advance_condition = &"idle"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_nbd13"]
+xfade_time = 0.1
+xfade_curve = SubResource("Curve_crossfade")
 advance_mode = 2
 advance_condition = &"attack"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_4sgjt"]
+xfade_time = 0.25
+xfade_curve = SubResource("Curve_crossfade")
 switch_mode = 2
 advance_mode = 2
 advance_condition = &"idle"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_rn7kd"]
+xfade_time = 0.2
+xfade_curve = SubResource("Curve_crossfade")
+switch_mode = 2
+advance_mode = 2
+advance_condition = &"run"
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_smdk4"]
 "states/Basic Attack/node" = SubResource("AnimationNodeAnimation_1664q")
@@ -48,7 +69,7 @@ advance_condition = &"idle"
 "states/Combat Running/node" = SubResource("AnimationNodeAnimation_elu3b")
 "states/Combat Running/position" = Vector2(603, 97)
 states/Start/position = Vector2(241, 97)
-transitions = ["Start", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_7oino"), "Combat Idle", "Combat Running", SubResource("AnimationNodeStateMachineTransition_mafsw"), "Combat Running", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_fyejd"), "Combat Idle", "Basic Attack", SubResource("AnimationNodeStateMachineTransition_nbd13"), "Basic Attack", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_4sgjt")]
+transitions = ["Start", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_7oino"), "Combat Idle", "Combat Running", SubResource("AnimationNodeStateMachineTransition_mafsw"), "Combat Running", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_fyejd"), "Combat Idle", "Basic Attack", SubResource("AnimationNodeStateMachineTransition_nbd13"), "Basic Attack", "Combat Idle", SubResource("AnimationNodeStateMachineTransition_4sgjt"), "Basic Attack", "Combat Running", SubResource("AnimationNodeStateMachineTransition_rn7kd")]
 graph_offset = Vector2(52, -32)
 
 [node name="PartyCharacter" type="CharacterBody3D" unique_id=1488477753 groups=["highlightable"]]
