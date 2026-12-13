@@ -1,6 +1,7 @@
 extends Node3D
 
 @export var initial_scene: PackedScene
+@export var new_game_scene: PackedScene
 
 var current_scene = null
 var loading_scene = null
@@ -10,7 +11,7 @@ func _ready() -> void:
 	set_process(false)
 	load_scene(initial_scene.get_path())
 
-func load_scene(scene_to_load: NodePath) -> void:
+func load_scene(scene_to_load: String) -> void:
 	loading_scene = scene_to_load
 	ResourceLoader.load_threaded_request(loading_scene, "", true)
 	$FadeTransition.fade_out()
@@ -30,6 +31,8 @@ func _process(_delta: float) -> void:
 		var new_scene = ResourceLoader.load_threaded_get(loading_scene)
 		loading_scene = null
 		current_scene = new_scene.instantiate()
+		if current_scene is TitleScreen:
+			current_scene.new_game_requested.connect(load_scene.bind(new_game_scene.resource_path))
 		$World.add_child(current_scene)
 		$FadeTransition.fade_in()
 		set_process(false)
