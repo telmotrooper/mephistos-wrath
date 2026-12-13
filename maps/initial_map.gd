@@ -28,6 +28,7 @@ func _ready() -> void:
 	hud.selection_requested.connect(_select_character)
 	hud.select_all_requested.connect(_select_all)
 	hud.box_selection_requested.connect(_select_box)
+	hud.stop_requested.connect(_stop_selected)
 	if not characters.is_empty():
 		_select_character(characters[0])
 
@@ -42,6 +43,11 @@ func _select_all() -> void:
 	for member in party:
 		characters.append(member.character)
 	_apply_selection(characters)
+
+func _stop_selected() -> void:
+	for member in party:
+		if selected_characters.has(member.character):
+			member.stop_moving()
 
 func _select_box(box: Rect2) -> void:
 	var camera := get_viewport().get_camera_3d()

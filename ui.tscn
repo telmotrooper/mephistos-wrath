@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://br30bl3lh4f8g" path="res://icons/font_awesome/earth-americas.svg" id="8_erx31"]
 [ext_resource type="Texture2D" uid="uid://bhuikkrjbttnf" path="res://icons/font_awesome/gears.svg" id="8_m55xj"]
 [ext_resource type="Texture2D" uid="uid://cv47uvuaynhu1" path="res://icons/font_awesome/user-large-resized.svg" id="9_xfqkb"]
-[ext_resource type="Texture2D" uid="uid://db225k8kb6q8x" path="res://icons/font_awesome/person-walking.svg" id="10_dn88d"]
+[ext_resource type="Texture2D" path="res://icons/font_awesome/hand.svg" id="10_dn88d"]
 [ext_resource type="Texture2D" uid="uid://1u66aapdt1l7" path="res://icons/font_awesome/graduation-cap.svg" id="10_oefr8"]
 [ext_resource type="Texture2D" uid="uid://cph106f74tf5t" path="res://icons/font_awesome/briefcase.svg" id="10_sw3dl"]
 [ext_resource type="Texture2D" uid="uid://b0w2gqiom18bs" path="res://icons/font_awesome/scroll.svg" id="11_ptj3u"]

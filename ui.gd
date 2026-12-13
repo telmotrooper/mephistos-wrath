@@ -3,6 +3,7 @@ extends Control
 signal selection_requested(character: Character)
 signal select_all_requested
 signal box_selection_requested(box: Rect2)
+signal stop_requested
 
 const SINGLE_SELECTION_ICON = preload("res://icons/font_awesome/user-large-resized.svg")
 const PARTY_SELECTION_ICON = preload("res://icons/font_awesome/user-group.svg")
@@ -21,7 +22,6 @@ var action_to_node = {
 	"map_window": "%MapWindow"
 }
 
-var stop := false
 var last_mouse_position: Vector2
 var able_to_grab_mouse := false
 var rotating_camera := false
@@ -121,11 +121,7 @@ func _on_select_all_button_pressed() -> void:
 	select_all_requested.emit()
 
 func _on_stop_button_pressed() -> void:
-	stop = !stop
-	if stop:
-		%StopButton.icon = load("res://icons/font_awesome/hand.svg")
-	else:
-		%StopButton.icon = load("res://icons/font_awesome/person-walking.svg")
+	stop_requested.emit()
 
 func pause() -> void:
 	get_tree().paused = not get_tree().paused

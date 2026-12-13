@@ -33,6 +33,7 @@ func _run() -> void:
 	hud.get_node("%SelectAllButton").pressed.emit()
 	_check(map.get_node("PartyCharacter3/Decal").visible, "The Select All button selects the rest of the party")
 	await _test_move_request(hud, george)
+	_test_stop(hud, george, marty)
 	await _test_cooldown_and_lock(hud, bar, george, marty)
 	await _test_catalogue(hud, bar, george.character)
 	await _test_world_click_with_pointer_motion(george, marty)
@@ -117,6 +118,19 @@ func _push_right_button(at: Vector2, pressed: bool, canceled := false) -> void:
 	event.canceled = canceled
 	event.position = at
 	root.push_input(event, true)
+
+func _test_stop(hud: Control, george: PartyCharacter, marty: PartyCharacter) -> void:
+	var target := Vector3(4, 0.5, -5)
+	marty.move_to(target)
+	hud.get_node("%StopButton").pressed.emit()
+	_check(not george.navigating and not george.navigation_indicator, "Stop cancels the active character's movement order")
+	_check(not marty.navigating and not marty.navigation_indicator, "Stop cancels another selected member's movement order")
+	var click := _left_mouse_event(false)
+	hud.get_node("%Portraits/CharacterPortrait")._gui_input(click)
+	george.move_to(target)
+	marty.move_to(target)
+	hud.get_node("%StopButton").pressed.emit()
+	_check(not george.navigating and marty.navigating, "Stop leaves unselected members' movement orders alone")
 
 func _test_cooldown_and_lock(hud: Control, bar: Control, george: Node3D, marty: Node3D) -> void:
 	var source = bar.get_child(1)

@@ -53,8 +53,7 @@ func _physics_process(_delta: float) -> void:
 				Input.get_action_strength("move_back") - Input.get_action_strength("move_forward"))
 
 	if navigating and (navigation_agent.is_navigation_finished() or direction_from_wasd != Vector3.ZERO):
-		navigating = false
-		_clear_navigation_indicator()
+		stop_moving()
 	if navigating:
 		var target_position := navigation_agent.get_next_path_position()
 		var direction := global_position.direction_to(target_position)
@@ -125,6 +124,11 @@ func move_to(target: Vector3) -> void:
 		add_child(navigation_indicator)
 	navigation_indicator.global_position = target
 	navigating = true
+
+func stop_moving() -> void:
+	navigating = false
+	velocity = Vector3.ZERO
+	_clear_navigation_indicator()
 
 func _clear_navigation_indicator() -> void:
 	if navigation_indicator:
