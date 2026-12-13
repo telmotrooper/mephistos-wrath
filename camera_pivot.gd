@@ -1,5 +1,8 @@
 extends Node3D
 
+signal enemy_targeted(enemy: Node3D)
+signal move_requested(position: Vector3)
+
 var mouse_sensitivity := 0.5
 var horizontal := 0.0
 var vertical := 0.0
@@ -12,27 +15,28 @@ var min_zoom := 2
 var max_zoom := 5
 var zoom: float
 
-var nav_indicator: Node3D
 var active := false
-
-signal enemy_targeted
+var transition: Tween
 
 func _ready() -> void:
 	zoom = %SpringArm3D.spring_length
 
 func _input(event: InputEvent) -> void:
+	var current_camera := get_viewport().get_camera_3d()
+	if not current_camera:
+		return
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		horizontal -= event.relative.x * mouse_sensitivity
-		if get_viewport().get_camera_3d().name == "CharacterCamera":
+		if current_camera.name == "CharacterCamera":
 			vertical += event.relative.y * mouse_sensitivity
 	
 	if active:
-		if get_viewport().get_camera_3d() == %TacticalCamera and event.is_action_pressed("zoom_in"):
+		if current_camera == %TacticalCamera and event.is_action_pressed("zoom_in"):
 			grab_camera(%CharacterCamera)
-		elif Input.is_action_just_released("right_mouse_button") and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-			navigate()
+		elif event is InputEventMouseButton and event.is_action_released("right_mouse_button") and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+			_request_target(event.position)
 	
-	if get_viewport().get_camera_3d().name == "CharacterCamera":
+	if current_camera.name == "CharacterCamera":
 		if event.is_action_pressed("zoom_in") and zoom > min_zoom:
 			zoom -= ZOOM_STEP
 		
@@ -53,32 +57,39 @@ func set_active(value: bool, skip_animation: bool) -> void:
 	active = value
 	if active:
 		grab_camera(null, skip_animation)
+	elif transition:
+		transition.kill()
+
+func get_horizontal_rotation() -> float:
+	return %HorizontalPivot.global_rotation.y
 
 func grab_camera(target_camera: Camera3D = null, skip_animation = false) -> void:
 	if target_camera:
 		GameState.camera_mode = target_camera.name
 	
-	var existing_camera = get_viewport().get_camera_3d()
-	if existing_camera == target_camera:
-		return
-
 	if not target_camera:
 		target_camera = %CharacterCamera if GameState.camera_mode == "CharacterCamera" else %TacticalCamera
 	
-	if skip_animation:
+	var existing_camera := get_viewport().get_camera_3d()
+	if existing_camera == target_camera:
+		return
+	if transition:
+		transition.kill()
+	if skip_animation or not existing_camera:
 		target_camera.make_current()
 	else:
 		GameState.transition_camera.global_transform.origin = existing_camera.global_transform.origin
 		GameState.transition_camera.global_rotation_degrees = existing_camera.global_rotation_degrees
 		GameState.transition_camera.make_current()
 		
-		var tween = create_tween()
-		tween.tween_property(GameState.transition_camera, "global_transform", target_camera.global_transform, 0.25)
-		tween.tween_callback(func(): target_camera.make_current())
+		transition = create_tween()
+		transition.tween_property(GameState.transition_camera, "global_transform", target_camera.global_transform, 0.25)
+		transition.tween_callback(target_camera.make_current)
 
-func navigate() -> void:
-	var target_camera = %CharacterCamera if zoom < max_zoom else %TacticalCamera
-	var mouse_position = get_viewport().get_mouse_position()
+func _request_target(mouse_position: Vector2) -> void:
+	var target_camera := get_viewport().get_camera_3d()
+	if not target_camera:
+		return
 	var ray_length = 100
 	var from = target_camera.project_ray_origin(mouse_position)
 	var to = from + target_camera.project_ray_normal(mouse_position) * ray_length
@@ -88,15 +99,9 @@ func navigate() -> void:
 	ray_query.from = from
 	ray_query.to = to
 	var result = space.intersect_ray(ray_query)
-	if len(result):
-		if is_instance_valid(nav_indicator):
-			nav_indicator.queue_free()
-		
-		if result.collider.is_in_group("enemies"):
-			enemy_targeted.emit(result.collider)
-		else:
-			%NavigationAgent3D.set_target_position(result.position)
-			nav_indicator = load("res://navigation_indicator.tscn").instantiate()
-			get_parent().add_child(nav_indicator)
-			nav_indicator.global_transform.origin = result.position
-			$"..".navigating = true
+	if result.is_empty():
+		return
+	if result.collider.is_in_group("enemies"):
+		enemy_targeted.emit(result.collider)
+	else:
+		move_requested.emit(result.position)

@@ -222,15 +222,15 @@ unique_name_in_owner = true
 transform = Transform3D(1, 2.26267e-08, 2.97885e-09, -2.26267e-08, 0.965926, 0.258819, 2.97888e-09, -0.258819, 0.965926, 0, 0, 0)
 current = true
 
-[node name="TacticalCameraPivot" type="Node3D" parent="." unique_id=1205047951]
+[node name="TacticalCameraPivot" type="Node3D" parent="CameraPivot" unique_id=1205047951]
 unique_name_in_owner = true
+position = Vector3(0, -1, 0)
 
-[node name="TacticalCamera" type="Camera3D" parent="TacticalCameraPivot" unique_id=1688080544]
+[node name="TacticalCamera" type="Camera3D" parent="CameraPivot/TacticalCameraPivot" unique_id=1688080544]
 unique_name_in_owner = true
 transform = Transform3D(-1, 7.57104e-08, -4.37114e-08, 0, 0.5, 0.866025, 8.74228e-08, 0.866025, -0.5, 0, 9, -5)
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=259289934]
-unique_name_in_owner = true
 path_desired_distance = 0.1
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1681519508]
@@ -245,5 +245,6 @@ parameters/conditions/run = false
 [connection signal="mouse_entered" from="." to="." method="highlight"]
 [connection signal="mouse_exited" from="." to="." method="lowlight"]
 [connection signal="enemy_targeted" from="CameraPivot" to="." method="_on_camera_pivot_enemy_targeted"]
+[connection signal="move_requested" from="CameraPivot" to="." method="_on_camera_pivot_move_requested"]
 
 [editable path="Model"]

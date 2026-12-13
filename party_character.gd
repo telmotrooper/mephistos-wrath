@@ -3,6 +3,8 @@ class_name PartyCharacter
 
 signal selection_requested(character: Character)
 
+const NAVIGATION_INDICATOR = preload("res://navigation_indicator.tscn")
+
 @export var character: Character
 
 # Character
@@ -12,12 +14,14 @@ var fall_acceleration := 75.0
 # State
 var navigating := false
 var active := false
+var navigation_indicator: Node3D
 
 var model: Node3D
 var skeleton_3d: Skeleton3D
 var attacking := false
 
 @onready var animation_tree := $AnimationTree
+@onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
 
 func _ready() -> void:
 	$Label3D.text = character.name
@@ -48,20 +52,20 @@ func _physics_process(_delta: float) -> void:
 				0,
 				Input.get_action_strength("move_back") - Input.get_action_strength("move_forward"))
 
+	if navigating and (navigation_agent.is_navigation_finished() or direction_from_wasd != Vector3.ZERO):
+		navigating = false
+		_clear_navigation_indicator()
 	if navigating:
-		if $NavigationAgent3D.is_navigation_finished() or direction_from_wasd != Vector3.ZERO:
-			navigating = false
-			if is_instance_valid($CameraPivot.nav_indicator):
-				$CameraPivot.nav_indicator.queue_free()
-		var target_position = $NavigationAgent3D.get_next_path_position()
-		var direction = global_position.direction_to(target_position)	
-		model.look_at(position - direction, Vector3.UP)
+		var target_position := navigation_agent.get_next_path_position()
+		var direction := global_position.direction_to(target_position)
+		if direction != Vector3.ZERO:
+			model.look_at(position - direction, Vector3.UP)
 		velocity = direction * character_speed
 	
 	elif direction_from_wasd != Vector3.ZERO:
 		var direction = direction_from_wasd
 
-		var horizontal_rotation = %HorizontalPivot.global_transform.basis.get_euler().y
+		var horizontal_rotation: float = $CameraPivot.get_horizontal_rotation()
 		direction = direction.rotated(Vector3.UP, horizontal_rotation).normalized()
 
 		if direction != Vector3.ZERO:
@@ -114,6 +118,20 @@ func lowlight() -> void:
 	for mesh_instance in mesh_instances:
 		mesh_instance.get_active_material(0).next_pass = null
 
-func _on_camera_pivot_enemy_targeted(enemy: Node) -> void:
+func _on_camera_pivot_move_requested(target: Vector3) -> void:
+	navigation_agent.set_target_position(target)
+	if not navigation_indicator:
+		navigation_indicator = NAVIGATION_INDICATOR.instantiate()
+		add_child(navigation_indicator)
+	navigation_indicator.global_position = target
+	navigating = true
+
+func _clear_navigation_indicator() -> void:
+	if navigation_indicator:
+		navigation_indicator.queue_free()
+		navigation_indicator = null
+
+func _on_camera_pivot_enemy_targeted(enemy: Node3D) -> void:
+	_clear_navigation_indicator()
 	model.look_at(enemy.global_transform.origin, Vector3.UP, true)
 	attacking = true
