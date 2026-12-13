@@ -2,6 +2,7 @@ extends CharacterBody3D
 class_name PartyCharacter
 
 signal selection_requested(character: Character)
+signal ability_cooldowns_changed
 
 const NAVIGATION_INDICATOR = preload("res://navigation_indicator.tscn")
 
@@ -19,6 +20,7 @@ var navigation_indicator: Node3D
 var model: Node3D
 var skeleton_3d: Skeleton3D
 var attacking := false
+var _ability_cooldowns: Dictionary[Ability, float] = {}
 
 @onready var animation_tree := $AnimationTree
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
@@ -78,8 +80,28 @@ func _physics_process(_delta: float) -> void:
 #	velocity.y -= fall_acceleration * delta # Gravity
 	move_and_slide()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	update_animation_parameters()
+	if _ability_cooldowns.is_empty():
+		return
+	for ability in _ability_cooldowns.keys():
+		var remaining: float = _ability_cooldowns[ability] - delta
+		if remaining > 0.0:
+			_ability_cooldowns[ability] = remaining
+		else:
+			_ability_cooldowns.erase(ability)
+	ability_cooldowns_changed.emit()
+
+func use_ability(ability: Ability) -> void:
+	if not can_process() or not ability or ability.name.is_empty() or ability.cooldown_time <= 0.0:
+		return
+	if _ability_cooldowns.has(ability):
+		return
+	_ability_cooldowns[ability] = ability.cooldown_time
+	ability_cooldowns_changed.emit()
+
+func get_ability_cooldowns() -> Dictionary:
+	return _ability_cooldowns.duplicate()
 
 func update_animation_parameters() -> void:
 	animation_tree["parameters/conditions/attack"] = true if attacking else false

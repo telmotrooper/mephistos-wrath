@@ -144,6 +144,16 @@ func _test_cooldown_and_lock(hud: Control, bar: Control, george: Node3D, marty: 
 	var click := _left_mouse_event(false)
 	source._gui_input(click)
 	_check(source.progress_bar.value < 100.0, "Clicking a slot starts cooldown")
+	if _check(george.has_method("get_ability_cooldowns"), "The party member owns ability cooldowns"):
+		_check(george.get_ability_cooldowns().has(ability), "Slot activation reaches the active party member")
+	var paused_value: float = source.progress_bar.value
+	var other_slot = bar.get_child(2)
+	hud.pause()
+	other_slot._gui_input(click)
+	await create_timer(0.1).timeout
+	_check(is_equal_approx(source.progress_bar.value, paused_value), "Pausing freezes ability cooldowns")
+	_check(other_slot.progress_bar.value == 100.0, "Clicking an ability while paused does not start a cooldown")
+	hud.pause()
 	target._drop_data(Vector2.ZERO, source)
 	_check(target.ability == ability and target.progress_bar.value < 100.0, "Cooldown follows an ability moved to another slot")
 	hud.get_node("%Portraits/CharacterPortrait2")._gui_input(click)

@@ -4,6 +4,7 @@ signal selection_requested(character: Character)
 signal select_all_requested
 signal box_selection_requested(box: Rect2)
 signal stop_requested
+signal ability_activation_requested(ability: Ability)
 
 const SINGLE_SELECTION_ICON = preload("res://icons/font_awesome/user-large-resized.svg")
 const PARTY_SELECTION_ICON = preload("res://icons/font_awesome/user-group.svg")
@@ -27,8 +28,8 @@ var able_to_grab_mouse := false
 var rotating_camera := false
 
 func _ready() -> void:
-	%AbilitiesWindow.activation_requested.connect(%Abilities.activate)
-	%Abilities.cooldowns_changed.connect(%AbilitiesWindow.show_cooldowns)
+	%AbilitiesWindow.activation_requested.connect(ability_activation_requested.emit)
+	%Abilities.activation_requested.connect(ability_activation_requested.emit)
 	for child in %Portraits.get_children():
 		if child is CharacterPortrait:
 			portraits.append(child)
@@ -47,6 +48,10 @@ func show_selection(active: Character, selected: Array[Character], all_selected:
 	%Abilities.set_character(active)
 	%CharacterWindow.set_character(active)
 	%AbilitiesWindow.set_character(active)
+
+func show_cooldowns(remaining_by_ability: Dictionary) -> void:
+	%Abilities.show_cooldowns(remaining_by_ability)
+	%AbilitiesWindow.show_cooldowns(remaining_by_ability)
 
 func _on_top_menu_button_pressed(unique_node_name: String) -> void:
 	var node = get_node(unique_node_name)

@@ -24,11 +24,13 @@ func _ready() -> void:
 			party.append(child)
 			characters.append(child.character)
 			child.selection_requested.connect(_select_character)
+			child.ability_cooldowns_changed.connect(_on_ability_cooldowns_changed.bind(child))
 	hud.set_party(characters)
 	hud.selection_requested.connect(_select_character)
 	hud.select_all_requested.connect(_select_all)
 	hud.box_selection_requested.connect(_select_box)
 	hud.stop_requested.connect(_stop_selected)
+	hud.ability_activation_requested.connect(_use_ability)
 	if not characters.is_empty():
 		_select_character(characters[0])
 
@@ -74,6 +76,17 @@ func _apply_selection(characters: Array[Character], new_active: PartyCharacter =
 	var all_selected := selected_characters.size() == party.size()
 	var active_character := active_member.character if active_member else null
 	hud.show_selection(active_character, selected_characters, all_selected)
+	var cooldowns := active_member.get_ability_cooldowns() if active_member else {}
+	hud.show_cooldowns(cooldowns)
+
+func _use_ability(ability: Ability) -> void:
+	if active_member:
+		active_member.use_ability(ability)
+
+func _on_ability_cooldowns_changed(member: PartyCharacter) -> void:
+	if member == active_member:
+		var cooldowns := member.get_ability_cooldowns()
+		hud.show_cooldowns(cooldowns)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton or not event.is_action("right_mouse_button"):
